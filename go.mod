@@ -5,7 +5,7 @@ go 1.26.3
 require (
 	github.com/caarlos0/env/v11 v11.4.2
 	github.com/cli/safeexec v1.0.1
-	github.com/coder/websocket v1.8.15
+	github.com/coder/websocket v1.8.16
 	github.com/mdp/qrterminal/v4 v4.0.0
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0

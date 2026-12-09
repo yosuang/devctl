@@ -18,11 +18,11 @@
 /script/build
 /script/build.exe
 
-# Coordinator toolchain
-/coordinator/node_modules/
-/coordinator/.wrangler/
-/coordinator/dist/
-/coordinator/worker-configuration.d.ts
+# Server toolchain
+/server/node_modules/
+/server/.wrangler/
+/server/dist/
+/server/worker-configuration.d.ts
 
 # MacOS
 .DS_Store

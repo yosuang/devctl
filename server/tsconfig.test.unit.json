@@ -7,7 +7,7 @@
   "include": [
     "test/unit/**/*.ts",
     "src/shared/**/*.ts",
-    "src/server/**/*.ts",
+    "src/worker/**/*.ts",
     "src/web/lib/format.ts",
     "src/web/lib/router.ts",
     "src/web/lib/pair-constants.ts",

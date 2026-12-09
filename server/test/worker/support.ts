@@ -1,7 +1,7 @@
 import { SELF, env, runInDurableObject } from "cloudflare:test";
-import { sourceObjectName } from "../../src/server/domain/gate-client";
-import { signBytes } from "../../src/server/domain/sign";
-import type { SessionDO } from "../../src/server/durable-objects/session";
+import { sourceObjectName } from "../../src/worker/domain/gate-client";
+import { signBytes } from "../../src/worker/domain/sign";
+import type { SessionDO } from "../../src/worker/durable-objects/session";
 import { decodeB64Url, decodeHex, encodeB64Url, encodeHex, sha256, utf8 } from "../../src/shared/bytes";
 import { protocol } from "../../src/shared/protocol";
 

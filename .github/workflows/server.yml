@@ -1,27 +1,27 @@
-name: Coordinator
+name: Server
 
 on:
   push:
     paths:
-      - "coordinator/**"
+      - "server/**"
       - "internal/pair/protocol/v1.json"
-      - ".github/workflows/coordinator.yml"
+      - ".github/workflows/server.yml"
   pull_request:
     paths:
-      - "coordinator/**"
+      - "server/**"
       - "internal/pair/protocol/v1.json"
-      - ".github/workflows/coordinator.yml"
+      - ".github/workflows/server.yml"
 
 permissions:
   contents: read
 
 jobs:
   test:
-    name: coordinator
+    name: server
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: coordinator
+        working-directory: server
     steps:
       - name: Checkout
         uses: actions/checkout@v7

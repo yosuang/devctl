@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { app } from "../../src/server/app";
+import { app } from "../../src/worker/app";
 import { protocol } from "../../src/shared/protocol";
 
 describe("Hono v5 app request handling in Bun", () => {

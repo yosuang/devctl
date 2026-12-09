@@ -1,8 +1,8 @@
 import { SELF, createExecutionContext, env, waitOnExecutionContext } from "cloudflare:test";
 import { expect, it, vi } from "vitest";
-import worker from "../../src/server/index";
-import { logError, logEvent, type LogFields } from "../../src/server/log";
-import { CAMERA_PERMISSIONS_POLICY, WEB_CSP } from "../../src/server/security";
+import worker from "../../src/worker/index";
+import { logError, logEvent, type LogFields } from "../../src/worker/log";
+import { CAMERA_PERMISSIONS_POLICY, WEB_CSP } from "../../src/worker/security";
 import { decodeB64Url, encodeB64Url, encodeHex, sha256, utf8 } from "../../src/shared/bytes";
 import { protocol } from "../../src/shared/protocol";
 import { sealPayload, sessionParamsFromHash } from "../../src/web/lib/seal";

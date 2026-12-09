@@ -4,5 +4,5 @@
     "lib": ["ESNext"],
     "types": ["node"]
   },
-  "include": ["src/shared/**/*.ts", "src/server/**/*.ts", "worker-configuration.d.ts"]
+  "include": ["src/shared/**/*.ts", "src/worker/**/*.ts", "worker-configuration.d.ts"]
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { checkEnvelope } from "../../src/server/domain/envelope";
+import { checkEnvelope } from "../../src/worker/domain/envelope";
 import { decodeB64Url, encodeB64Url, sha256, utf8 } from "../../src/shared/bytes";
 import { protocol } from "../../src/shared/protocol";
 import { sealPayload, sessionParamsFromHash, wipeSessionParams } from "../../src/web/lib/seal";

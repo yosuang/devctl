@@ -2,7 +2,7 @@ import { SELF } from "cloudflare:test";
 import { expect, it, vi } from "vitest";
 import installPs1Source from "../../public/install.ps1?raw";
 import installShSource from "../../public/install.sh?raw";
-import { routeName } from "../../src/server/log";
+import { routeName } from "../../src/worker/log";
 import { ORIGIN } from "./support";
 
 it("serves GET and HEAD /install.sh and /install.ps1 with expected headers and logs", async () => {

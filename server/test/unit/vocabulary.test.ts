@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { signedMessage } from "../../src/server/domain/sign";
+import { signedMessage } from "../../src/worker/domain/sign";
 import { protocol } from "../../src/shared/protocol";
 import { PAIR_PROTOCOL } from "../../src/web/lib/pair-constants";
 
@@ -124,12 +124,12 @@ describe("protocol vocabulary and invariants", () => {
 
   it("keeps DO storage local, R2 strictly read-only, and browser source free of forbidden identifiers", () => {
     const sessionSource = readFileSync(
-      join(rootDir, "src/server/durable-objects/session.ts"),
+      join(rootDir, "src/worker/durable-objects/session.ts"),
       "utf8",
     );
-    const gateSource = readFileSync(join(rootDir, "src/server/durable-objects/gate.ts"), "utf8");
-    const envelopeSource = readFileSync(join(rootDir, "src/server/domain/envelope.ts"), "utf8");
-    const artifactsSource = readFileSync(join(rootDir, "src/server/routes/artifacts.ts"), "utf8");
+    const gateSource = readFileSync(join(rootDir, "src/worker/durable-objects/gate.ts"), "utf8");
+    const envelopeSource = readFileSync(join(rootDir, "src/worker/domain/envelope.ts"), "utf8");
+    const artifactsSource = readFileSync(join(rootDir, "src/worker/routes/artifacts.ts"), "utf8");
 
     for (const source of [sessionSource, gateSource]) {
       expect(source).not.toContain("deleteAll");

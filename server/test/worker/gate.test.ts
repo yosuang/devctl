@@ -5,7 +5,7 @@ import {
   shardObjectName,
   sourceObjectName,
   windowId,
-} from "../../src/server/domain/gate-client";
+} from "../../src/worker/domain/gate-client";
 import { encodeB64Url, encodeHex, sha256 } from "../../src/shared/bytes";
 import { protocol } from "../../src/shared/protocol";
 import {

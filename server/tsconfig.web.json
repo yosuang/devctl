@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
+    "types": ["vite/client"]
+  },
+  "include": [
+    "src/shared/**/*.ts",
+    "src/web/**/*.ts",
+    "src/web/**/*.tsx",
+    "test/web/**/*.ts",
+    "test/web/**/*.tsx"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "name": "devctl-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp build && wrangler dev --ip 127.0.0.1",
+    "dev:web": "vp dev --host 127.0.0.1",
+    "build": "vp build",
+    "types": "wrangler types",
+    "typecheck": "wrangler types && tsc --noEmit -p tsconfig.worker.json && tsc --noEmit -p tsconfig.web.json",
+    "test": "vp build && vp test run",
+    "test:unit": "vp test run --project unit",
+    "test:web": "vp test run --project web",
+    "test:worker": "vp build && vp test run --project worker",
+    "hono:routes": "hono routes src/worker/app.ts",
+    "deploy": "vp build && wrangler deploy",
+    "deploy:dry-run": "vp build && wrangler deploy --dry-run"
+  },
+  "dependencies": {
+    "@solidjs/web": "^2.0.5",
+    "@ui-sdk/core": "^0.1.0-beta.24",
+    "@ui-sdk/solid": "^0.1.0-beta.24",
+    "hono": "^5.0.0",
+    "jsqr": "^1.4.0",
+    "solid-js": "^2.0.5"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.11.1",
+    "@hono/cli": "^1.0.0",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.11",
+    "jsdom": "^31.0.1",
+    "typescript": "^7.0.2",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "vitest": "catalog:",
+    "wrangler": "^4.172.1"
+  },
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "packageManager": "pnpm@12.28.0"
+}

@@ -1,7 +1,7 @@
 // Command icon generates the DevCTL icon SVG assets from a single source.
 //
 // icon.svg is the transparent full-color control joystick used in README.md
-// and as the coordinator header/card brand mark and browser favicon. app.svg is
+// and as the server header/card brand mark and browser favicon. app.svg is
 // the opaque rounded dark-tile variant.
 //
 // Run from anywhere inside the repository:
@@ -257,8 +257,8 @@ func main() {
 	}{
 		{filepath.Join(root, "build", "icon", "icon.svg"), icon},
 		{filepath.Join(root, "build", "icon", "app.svg"), app},
-		{filepath.Join(root, "coordinator", "public", "icon.svg"), icon},
-		{filepath.Join(root, "coordinator", "public", "favicon.svg"), icon},
+		{filepath.Join(root, "server", "public", "icon.svg"), icon},
+		{filepath.Join(root, "server", "public", "favicon.svg"), icon},
 	}
 	for _, output := range outputs {
 		if err = os.MkdirAll(filepath.Dir(output.path), 0o755); err != nil {

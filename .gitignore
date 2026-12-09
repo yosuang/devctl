@@ -21,6 +21,7 @@
 # Coordinator toolchain
 /coordinator/node_modules/
 /coordinator/.wrangler/
+/coordinator/dist/
 /coordinator/worker-configuration.d.ts
 
 # MacOS

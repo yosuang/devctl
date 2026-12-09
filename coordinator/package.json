@@ -1,18 +1,43 @@
 {
-  "name": "devctl-coordinator",
+  "name": "devctl-server",
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.15.0"
   },
   "scripts": {
-    "test": "vitest run",
-    "typecheck": "wrangler types && tsc --noEmit -p tsconfig.json && tsc --noEmit -p test/tsconfig.json"
+    "dev": "bun run build && wrangler dev --ip 127.0.0.1",
+    "dev:web": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "types": "wrangler types",
+    "typecheck": "wrangler types && tsc --noEmit -p tsconfig.server.json && tsc --noEmit -p tsconfig.web.json && tsc --noEmit -p tsconfig.test.unit.json && tsc --noEmit -p tsconfig.test.web.json && tsc --noEmit -p tsconfig.test.worker.json",
+    "test": "bun run test:unit && bun run test:web && bun run test:worker",
+    "test:unit": "bun test test/unit",
+    "test:web": "vitest run --project web",
+    "test:worker": "bun run build && vitest run --project worker",
+    "hono:routes": "hono routes src/server/app.ts",
+    "deploy": "bun run build && wrangler deploy",
+    "deploy:dry-run": "bun run build && wrangler deploy --dry-run"
+  },
+  "dependencies": {
+    "@solidjs/web": "^2.0.5",
+    "@ui-sdk/core": "^0.1.0-beta.24",
+    "@ui-sdk/solid": "^0.1.0-beta.24",
+    "hono": "^5.0.0",
+    "jsqr": "^1.4.0",
+    "solid-js": "^2.0.5"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "^1.8.1",
-    "typescript": "^5.9.3",
-    "vitest": "^4.1.12",
-    "wrangler": "^4.161.0"
+    "@cloudflare/vitest-plugin": "^1.11.1",
+    "@hono/cli": "^1.0.0",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@types/bun": "^1.4.5",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.11",
+    "jsdom": "^31.0.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.172.1"
   }
 }

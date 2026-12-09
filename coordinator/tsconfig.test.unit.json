@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext"],
+    "types": ["bun", "node"]
+  },
+  "include": [
+    "test/unit/**/*.ts",
+    "src/shared/**/*.ts",
+    "src/server/**/*.ts",
+    "src/web/lib/format.ts",
+    "src/web/lib/router.ts",
+    "src/web/lib/pair-constants.ts",
+    "src/web/lib/seal.ts",
+    "worker-configuration.d.ts"
+  ]
+}

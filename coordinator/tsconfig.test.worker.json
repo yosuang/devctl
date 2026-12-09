@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext"],
+    "types": ["@cloudflare/vitest-plugin/types", "node"]
+  },
+  "include": [
+    "test/worker/**/*.ts",
+    "src/shared/**/*.ts",
+    "src/server/**/*.ts",
+    "worker-configuration.d.ts",
+    "vitest.config.ts"
+  ]
+}

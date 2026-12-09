@@ -1,7 +1,7 @@
 import { render } from "@solidjs/web";
 import { createAgent } from "@ui-sdk/solid/agent";
 import { flush } from "solid-js";
-import { expect, it } from "vitest";
+import { expect, it } from "vite-plus/test";
 import type { ArtifactDetailResponse, ArtifactIndexResponse } from "../../src/shared/artifacts";
 import { ArtifactsPage } from "../../src/web/pages/ArtifactsPage";
 

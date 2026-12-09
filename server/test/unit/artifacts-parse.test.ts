@@ -1,9 +1,5 @@
-import { describe, expect, it } from "bun:test";
-import {
-  isSafeDownloadPath,
-  isSafeHttpsUrl,
-  parseArtifactPath,
-} from "../../src/shared/artifacts";
+import { describe, expect, it } from "vite-plus/test";
+import { isSafeDownloadPath, isSafeHttpsUrl, parseArtifactPath } from "../../src/shared/artifacts";
 import { formatBytes, formatCountdown, formatDate, formatPlatform } from "../../src/web/lib/format";
 import { parseAppRoute } from "../../src/web/lib/router";
 
@@ -97,7 +93,13 @@ describe("artifact path and URL validation", () => {
     expect(formatDate(undefined)).toBe("—");
     expect(formatCountdown(65_000)).toBe("01:05");
     expect(
-      formatPlatform({ name: "a", size: 1, download_url: "/artifacts/a/v1/a", os: "darwin", arch: "arm64" }),
+      formatPlatform({
+        name: "a",
+        size: 1,
+        download_url: "/artifacts/a/v1/a",
+        os: "darwin",
+        arch: "arm64",
+      }),
     ).toBe("darwin/arm64");
   });
 });

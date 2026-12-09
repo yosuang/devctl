@@ -1,5 +1,5 @@
 import { env, runInDurableObject } from "cloudflare:test";
-import { expect, it } from "vitest";
+import { expect, it } from "vite-plus/test";
 import {
   admit,
   shardObjectName,
@@ -92,7 +92,11 @@ it("a refund from the previous window does not admit above the shard cap", async
   const previous = windowId(Date.now()) - 1;
   const shard = env.GATE.getByName("shard:refund-window");
   await runInDurableObject(shard, async (_instance, state) => {
-    state.storage.sql.exec("INSERT INTO counter (id, window, count) VALUES (1, ?, ?)", previous, cap);
+    state.storage.sql.exec(
+      "INSERT INTO counter (id, window, count) VALUES (1, ?, ?)",
+      previous,
+      cap,
+    );
   });
   expect(await shard.debit()).toBe(true);
   expect(await shard.refund(previous)).toBe(true);

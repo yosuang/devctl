@@ -69,10 +69,19 @@ export async function verifySignature(
   signature: Uint8Array,
 ): Promise<boolean> {
   const message = await signedMessage(name, values);
-  const key = await crypto.subtle.importKey("raw", new Uint8Array(pubkey), { name: "Ed25519" }, false, [
-    "verify",
-  ]);
-  return crypto.subtle.verify({ name: "Ed25519" }, key, new Uint8Array(signature), new Uint8Array(message));
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new Uint8Array(pubkey),
+    { name: "Ed25519" },
+    false,
+    ["verify"],
+  );
+  return crypto.subtle.verify(
+    { name: "Ed25519" },
+    key,
+    new Uint8Array(signature),
+    new Uint8Array(message),
+  );
 }
 
 export async function signBytes(

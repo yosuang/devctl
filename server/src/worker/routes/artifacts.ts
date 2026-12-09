@@ -63,7 +63,7 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-async function readManifestJson(bucket: R2Bucket, key: string): Promise<unknown | null> {
+async function readManifestJson(bucket: R2Bucket, key: string): Promise<unknown> {
   const obj = await bucket.get(key);
   if (!obj) return null;
   if (obj.size > MAX_MANIFEST_BYTES) {
@@ -169,7 +169,12 @@ async function handleRoot(method: string, bucket: R2Bucket): Promise<Response> {
   const raw = await readManifestJson(bucket, "manifest.json");
   const items = raw !== null ? parseRootManifest(raw) : null;
   if (items !== null) {
-    return jsonResponse({ source: "manifest", items }, 200, "public, max-age=60", method === "HEAD");
+    return jsonResponse(
+      { source: "manifest", items },
+      200,
+      "public, max-age=60",
+      method === "HEAD",
+    );
   }
   return handleRootList(method, bucket);
 }
@@ -205,7 +210,11 @@ function parseManifestFile(
 ): ArtifactFileEntry | null {
   if (!isPlainRecord(fileRaw)) return null;
   const filename = fileRaw.name;
-  if (typeof filename !== "string" || !isSafeSegment(filename, FILE_RE) || seenFiles.has(filename)) {
+  if (
+    typeof filename !== "string" ||
+    !isSafeSegment(filename, FILE_RE) ||
+    seenFiles.has(filename)
+  ) {
     return null;
   }
   seenFiles.add(filename);
@@ -241,7 +250,11 @@ function parseManifestFile(
     entry.arch = fileRaw.arch;
   }
   if (fileRaw.etag !== undefined && fileRaw.etag !== null) {
-    if (typeof fileRaw.etag !== "string" || fileRaw.etag.length === 0 || fileRaw.etag.length > 256) {
+    if (
+      typeof fileRaw.etag !== "string" ||
+      fileRaw.etag.length === 0 ||
+      fileRaw.etag.length > 256
+    ) {
       return null;
     }
     entry.etag = fileRaw.etag;
@@ -280,7 +293,11 @@ function parseArtifactManifest(
   for (const verRaw of raw.versions) {
     if (!isPlainRecord(verRaw)) return null;
     const version = verRaw.version;
-    if (typeof version !== "string" || !isSafeSegment(version, VERSION_RE) || seenVersions.has(version)) {
+    if (
+      typeof version !== "string" ||
+      !isSafeSegment(version, VERSION_RE) ||
+      seenVersions.has(version)
+    ) {
       return null;
     }
     seenVersions.add(version);
@@ -307,7 +324,11 @@ function parseArtifactManifest(
 
   let latest: string | null = null;
   if (raw.latest !== undefined && raw.latest !== null) {
-    if (typeof raw.latest !== "string" || !isSafeSegment(raw.latest, VERSION_RE) || !seenVersions.has(raw.latest)) {
+    if (
+      typeof raw.latest !== "string" ||
+      !isSafeSegment(raw.latest, VERSION_RE) ||
+      !seenVersions.has(raw.latest)
+    ) {
       return null;
     }
     latest = raw.latest;
@@ -316,7 +337,11 @@ function parseArtifactManifest(
   return artifactType ? { latest, type: artifactType, versions } : { latest, versions };
 }
 
-async function handleArtifactDetail(method: string, name: string, bucket: R2Bucket): Promise<Response> {
+async function handleArtifactDetail(
+  method: string,
+  name: string,
+  bucket: R2Bucket,
+): Promise<Response> {
   const raw = await readManifestJson(bucket, `${name}/manifest.json`);
   const parsed = raw !== null ? parseArtifactManifest(raw, name) : null;
   if (parsed) {

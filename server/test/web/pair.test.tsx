@@ -1,7 +1,7 @@
 import { render } from "@solidjs/web";
 import { createAgent } from "@ui-sdk/solid/agent";
 import { flush } from "solid-js";
-import { expect, it, vi } from "vitest";
+import { expect, it, vi } from "vite-plus/test";
 import { decodeB64Url, encodeB64Url, sha256, utf8 } from "../../src/shared/bytes";
 import { protocol } from "../../src/shared/protocol";
 import { PairCard } from "../../src/web/components/PairCard";
@@ -107,9 +107,15 @@ it("encrypts payload locally, enforces agent secret/confirm boundaries, and clea
     expect(host.querySelector("#status")?.textContent).toContain("Sent securely");
     expect((host.querySelector("#payload") as HTMLTextAreaElement).value).toBe("");
 
-    const envelopeRaw = String(posted[1]?.body.envelope ?? "");
+    const rawEnvelope = posted[1]?.body.envelope;
+    const envelopeRaw = typeof rawEnvelope === "string" ? rawEnvelope : "";
     expect(envelopeRaw).not.toContain(shareUri);
-    const envObj = JSON.parse(envelopeRaw) as { v: number; aead: string; nonce: string; ct: string };
+    const envObj = JSON.parse(envelopeRaw) as {
+      v: number;
+      aead: string;
+      nonce: string;
+      ct: string;
+    };
     const sessionHash = await sha256(scBytes);
     const aadPrefix = utf8(protocol.envelope.name);
     const aad = new Uint8Array(aadPrefix.length + 1 + 32);

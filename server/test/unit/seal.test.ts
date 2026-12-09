@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vite-plus/test";
 import { checkEnvelope } from "../../src/worker/domain/envelope";
 import { decodeB64Url, encodeB64Url, sha256, utf8 } from "../../src/shared/bytes";
 import { protocol } from "../../src/shared/protocol";

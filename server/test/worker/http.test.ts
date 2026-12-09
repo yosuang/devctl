@@ -1,5 +1,5 @@
 import { SELF, createExecutionContext, env, waitOnExecutionContext } from "cloudflare:test";
-import { expect, it, vi } from "vitest";
+import { expect, it, vi } from "vite-plus/test";
 import worker from "../../src/worker/index";
 import { logError, logEvent, type LogFields } from "../../src/worker/log";
 import { CAMERA_PERMISSIONS_POLICY, WEB_CSP } from "../../src/worker/security";
@@ -125,7 +125,8 @@ it("full HTTP hello, preview, submit, wait, and ack lifecycle", async () => {
   expect(waitRes.status).toBe(200);
   expect(waitRes.json.state).toBe("submitted");
   expect(waitRes.json.envelope).toBe(envBody);
-  const envHash = String(waitRes.json.envelope_sha256 ?? "");
+  const envHash =
+    typeof waitRes.json.envelope_sha256 === "string" ? waitRes.json.envelope_sha256 : "";
   expect(envHash).toMatch(/^[0-9a-f]{64}$/);
 
   const ackRes = await post(protocol.routes.session_ack, {
@@ -276,7 +277,7 @@ it("browser sealPayload submits through Worker to SessionDO and decrypts cleanly
     signature: await signedWait(who, session.name, 0),
   });
   expect(waitRes.status).toBe(200);
-  const envelopeStr = String(waitRes.json.envelope ?? "");
+  const envelopeStr = typeof waitRes.json.envelope === "string" ? waitRes.json.envelope : "";
   expect(envelopeStr).not.toContain(SHARE_URI);
 
   const parsed = JSON.parse(envelopeStr) as { nonce: string; ct: string };

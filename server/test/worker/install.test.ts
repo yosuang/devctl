@@ -1,5 +1,5 @@
 import { SELF } from "cloudflare:test";
-import { expect, it, vi } from "vitest";
+import { expect, it, vi } from "vite-plus/test";
 import installPs1Source from "../../public/install.ps1?raw";
 import installShSource from "../../public/install.sh?raw";
 import { routeName } from "../../src/worker/log";
@@ -37,12 +37,12 @@ it("serves GET and HEAD /install.sh and /install.ps1 with expected headers and l
 
   expect(routeName("/install.sh")).toBe("install_sh");
   expect(routeName("/install.ps1")).toBe("install_ps1");
-  expect(logged.some((line) => line.includes('"route":"install_sh"') && line.includes('"status":200'))).toBe(
-    true,
-  );
-  expect(logged.some((line) => line.includes('"route":"install_ps1"') && line.includes('"status":200'))).toBe(
-    true,
-  );
+  expect(
+    logged.some((line) => line.includes('"route":"install_sh"') && line.includes('"status":200')),
+  ).toBe(true);
+  expect(
+    logged.some((line) => line.includes('"route":"install_ps1"') && line.includes('"status":200')),
+  ).toBe(true);
 });
 
 it("rejects non-GET/HEAD methods on /install.sh and /install.ps1 with 405", async () => {

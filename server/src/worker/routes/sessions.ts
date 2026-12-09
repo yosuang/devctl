@@ -26,11 +26,7 @@ function sessionJson(
   return new Response(JSON.stringify(body), { status, headers });
 }
 
-function sessionError(
-  route: string,
-  error: ServerError,
-  status = errorStatus(error),
-): Response {
+function sessionError(route: string, error: ServerError, status = errorStatus(error)): Response {
   return sessionJson(route, { v: protocol.version, error }, status, error);
 }
 

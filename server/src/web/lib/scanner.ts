@@ -85,7 +85,9 @@ export function createCameraScanner(options: {
     if (myRun !== runId) return false;
     if (!detector && !decode) {
       stop(video);
-      options.onError("QR scanning is not supported in this browser; paste the configuration instead.");
+      options.onError(
+        "QR scanning is not supported in this browser; paste the configuration instead.",
+      );
       return false;
     }
 

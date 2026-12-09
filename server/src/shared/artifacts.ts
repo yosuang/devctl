@@ -71,11 +71,19 @@ export function isValidSha256(value: unknown): value is string {
   return typeof value === "string" && SHA256_RE.test(value);
 }
 
+function hasControlOrWhitespace(value: string): boolean {
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x20 || code === 0x7f) return true;
+  }
+  return /\s/.test(value);
+}
+
 export function isSafeHttpsUrl(value: unknown): value is string {
   if (typeof value !== "string" || value.length === 0 || value.length > 2048) {
     return false;
   }
-  if (!/^https:\/\//i.test(value) || /[\s\x00-\x1f\x7f]/.test(value)) {
+  if (!/^https:\/\//i.test(value) || hasControlOrWhitespace(value)) {
     return false;
   }
   try {

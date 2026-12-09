@@ -80,7 +80,7 @@ export class SessionDO extends DurableObject<Env> {
     this.ctx.setWebSocketAutoResponse(
       new WebSocketRequestResponsePair(protocol.ws_auto_ping, protocol.ws_auto_pong),
     );
-    ctx.blockConcurrencyWhile(async () => {
+    void ctx.blockConcurrencyWhile(async () => {
       this.ctx.storage.sql.exec(
         `CREATE TABLE IF NOT EXISTS session (
           id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -118,7 +118,13 @@ export class SessionDO extends DurableObject<Env> {
     const pubkey = fixed(input.pubkey, protocol.pubkey_bytes);
     const signature = decodeB64Url(input.signature);
     const sessionHash = decodeHex(input.sessionHash);
-    if (!pubkey || !signature || signature.length !== 64 || !sessionHash || sessionHash.length !== 32) {
+    if (
+      !pubkey ||
+      !signature ||
+      signature.length !== 64 ||
+      !sessionHash ||
+      sessionHash.length !== 32
+    ) {
       return { v: protocol.version, error: "bad_request" };
     }
     const ok = await verifySignature(
@@ -523,7 +529,10 @@ export class SessionDO extends DurableObject<Env> {
       ws.send(JSON.stringify({ v: protocol.version, error: "unauthorized" }));
       return;
     }
-    ws.serializeAttachment({ authed: true, sessionHash: attachment.sessionHash } satisfies WsAttachment);
+    ws.serializeAttachment({
+      authed: true,
+      sessionHash: attachment.sessionHash,
+    } satisfies WsAttachment);
     ws.send(
       JSON.stringify({
         v: protocol.version,
@@ -556,7 +565,10 @@ export class SessionDO extends DurableObject<Env> {
   }
 
   #expire(): void {
-    this.ctx.storage.sql.exec("UPDATE session SET state = ?, envelope = NULL WHERE id = 1", "expired");
+    this.ctx.storage.sql.exec(
+      "UPDATE session SET state = ?, envelope = NULL WHERE id = 1",
+      "expired",
+    );
     for (const socket of this.ctx.getWebSockets()) {
       try {
         socket.close(1000, "expired");

@@ -6,7 +6,7 @@ import { windowId } from "../domain/gate-client";
 export class CreateGate extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
-    ctx.blockConcurrencyWhile(async () => {
+    void ctx.blockConcurrencyWhile(async () => {
       this.ctx.storage.sql.exec(
         `CREATE TABLE IF NOT EXISTS counter (
           id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -35,9 +35,17 @@ export class CreateGate extends DurableObject<Env> {
     const count = current && Number(current.window) === window ? Number(current.count) : 0;
     if (count >= protocol.limits.shard_admits_per_window) return false;
     if (!current) {
-      this.ctx.storage.sql.exec("INSERT INTO counter (id, window, count) VALUES (1, ?, ?)", window, 1);
+      this.ctx.storage.sql.exec(
+        "INSERT INTO counter (id, window, count) VALUES (1, ?, ?)",
+        window,
+        1,
+      );
     } else {
-      this.ctx.storage.sql.exec("UPDATE counter SET window = ?, count = ? WHERE id = 1", window, count + 1);
+      this.ctx.storage.sql.exec(
+        "UPDATE counter SET window = ?, count = ? WHERE id = 1",
+        window,
+        count + 1,
+      );
     }
     return true;
   }
@@ -111,7 +119,10 @@ export class CreateGate extends DurableObject<Env> {
     if (row.ticket_hash === ticketHash) return true;
     if (row.ticket_hash) return false;
     if (Number(row.expires_at) <= now) {
-      this.ctx.storage.sql.exec("DELETE FROM grant_row WHERE id = ? AND ticket_hash IS NULL", grantId);
+      this.ctx.storage.sql.exec(
+        "DELETE FROM grant_row WHERE id = ? AND ticket_hash IS NULL",
+        grantId,
+      );
       return false;
     }
     this.ctx.storage.sql.exec(
@@ -120,7 +131,10 @@ export class CreateGate extends DurableObject<Env> {
       grantId,
     );
     const written = this.ctx.storage.sql
-      .exec<{ ticket_hash: string | null }>("SELECT ticket_hash FROM grant_row WHERE id = ?", grantId)
+      .exec<{ ticket_hash: string | null }>(
+        "SELECT ticket_hash FROM grant_row WHERE id = ?",
+        grantId,
+      )
       .toArray();
     return written[0]?.ticket_hash === ticketHash;
   }

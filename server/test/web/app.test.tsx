@@ -1,6 +1,6 @@
 import { render } from "@solidjs/web";
 import { flush } from "solid-js";
-import { expect, it, vi } from "vitest";
+import { expect, it, vi } from "vite-plus/test";
 import { App } from "../../src/web/App";
 import { connectWebMcp } from "../../src/web/lib/agent";
 
@@ -17,11 +17,12 @@ it("renders App navigation across routes and registers WebMCP tools", async () =
     },
   });
 
-  const fetchMock = vi.fn(async () =>
-    new Response(JSON.stringify({ source: "list", items: [] }), {
-      status: 200,
-      headers: { "content-type": "application/json" },
-    }),
+  const fetchMock = vi.fn(
+    async () =>
+      new Response(JSON.stringify({ source: "list", items: [] }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
   );
   vi.stubGlobal("fetch", fetchMock);
 

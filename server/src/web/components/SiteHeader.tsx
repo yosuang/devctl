@@ -7,7 +7,13 @@ export interface SiteHeaderProps {
 
 export function SiteHeader(props: SiteHeaderProps) {
   const handleLink = (path: string) => (event: MouseEvent) => {
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+    if (
+      event.defaultPrevented ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
       return;
     }
     event.preventDefault();

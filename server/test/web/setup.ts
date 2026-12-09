@@ -1,4 +1,4 @@
-import { afterEach } from "vitest";
+import { afterEach } from "vite-plus/test";
 
 declare global {
   var __UI_SDK_STRICT__: boolean | undefined;

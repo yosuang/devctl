@@ -5,20 +5,18 @@
   "compatibility_date": "2026-12-09",
   "compatibility_flags": ["nodejs_compat"],
   "upload_source_maps": true,
-  "routes": [
-    { "pattern": "devctl.yosuang.dev", "custom_domain": true }
-  ],
+  "routes": [{ "pattern": "devctl.yosuang.dev", "custom_domain": true }],
   "observability": {
     "enabled": true,
     "redact_query_string": true,
     "logs": {
       "enabled": true,
-      "head_sampling_rate": 1
+      "head_sampling_rate": 1,
     },
     "traces": {
       "enabled": true,
-      "head_sampling_rate": 0.1
-    }
+      "head_sampling_rate": 0.1,
+    },
   },
   "assets": {
     "directory": "./dist/client",
@@ -32,26 +30,24 @@
       "/p",
       "/p.html",
       "/",
-      "/index.html"
-    ]
+      "/index.html",
+    ],
   },
-  "r2_buckets": [
-    { "binding": "ARTIFACTS", "bucket_name": "devctl-artifacts" }
-  ],
+  "r2_buckets": [{ "binding": "ARTIFACTS", "bucket_name": "devctl-artifacts" }],
   "durable_objects": {
     "bindings": [
       { "name": "SESSION", "class_name": "SessionDO" },
-      { "name": "GATE", "class_name": "CreateGate" }
-    ]
+      { "name": "GATE", "class_name": "CreateGate" },
+    ],
   },
   "migrations": [
     {
       "tag": "v1",
-      "new_sqlite_classes": ["TicketDO", "SessionDO", "CreateGate"]
+      "new_sqlite_classes": ["TicketDO", "SessionDO", "CreateGate"],
     },
     {
       "tag": "v2",
-      "deleted_classes": ["TicketDO"]
-    }
-  ]
+      "deleted_classes": ["TicketDO"],
+    },
+  ],
 }

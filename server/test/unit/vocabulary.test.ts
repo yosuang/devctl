@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vite-plus/test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { signedMessage } from "../../src/worker/domain/sign";
@@ -6,7 +6,7 @@ import { protocol } from "../../src/shared/protocol";
 import { PAIR_PROTOCOL } from "../../src/web/lib/pair-constants";
 
 const encoder = new TextEncoder();
-const rootDir = join(import.meta.dir, "..", "..");
+const rootDir = join(import.meta.dirname, "..", "..");
 
 function concat(parts: Uint8Array[]): Uint8Array {
   let length = 0;
@@ -157,7 +157,7 @@ describe("protocol vocabulary and invariants", () => {
       expect(content).not.toContain("eval(");
     }
 
-    for (const htmlFile of ["index.html", "p.html"]) {
+    for (const htmlFile of ["index.html"]) {
       const html = readFileSync(join(rootDir, htmlFile), "utf8");
       expect(html).not.toContain("<style");
       expect(html).not.toContain("style=");

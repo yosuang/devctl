@@ -1,8 +1,8 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vite-plus/test";
 import { app } from "../../src/worker/app";
 import { protocol } from "../../src/shared/protocol";
 
-describe("Hono v5 app request handling in Bun", () => {
+describe("Hono v5 app request handling", () => {
   it("enforces HTTP method allow-lists and security headers without bindings", async () => {
     const postInstall = await app.request("/install.sh", { method: "POST" });
     expect(postInstall.status).toBe(405);

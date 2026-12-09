@@ -85,7 +85,13 @@ export function ArtifactDetail(props: ArtifactDetailProps) {
   };
 
   const navigateBack = (event: MouseEvent) => {
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+    if (
+      event.defaultPrevented ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
       return;
     }
     event.preventDefault();
@@ -111,7 +117,10 @@ export function ArtifactDetail(props: ArtifactDetailProps) {
           <p class="page-sub num">{summaryText()}</p>
         </div>
         <div class="actions">
-          <a class="btn btn-sm mono" href={`/artifacts/${encodeURIComponent(props.name)}?format=json`}>
+          <a
+            class="btn btn-sm mono"
+            href={`/artifacts/${encodeURIComponent(props.name)}?format=json`}
+          >
             JSON
           </a>
           <a class="btn btn-sm" href="/artifacts" onClick={navigateBack}>
@@ -131,7 +140,9 @@ export function ArtifactDetail(props: ArtifactDetailProps) {
         >
           <SegmentedControlItem value="all">All</SegmentedControlItem>
           <For each={versions()}>
-            {(ver) => <SegmentedControlItem value={ver.version}>{ver.version}</SegmentedControlItem>}
+            {(ver) => (
+              <SegmentedControlItem value={ver.version}>{ver.version}</SegmentedControlItem>
+            )}
           </For>
         </SegmentedControl>
       </Show>
@@ -184,7 +195,9 @@ export function ArtifactDetail(props: ArtifactDetailProps) {
                     <For each={files}>
                       {(file) => {
                         const platform = formatPlatform(file);
-                        const digest = isValidSha256(file.sha256) ? file.sha256.toLowerCase() : null;
+                        const digest = isValidSha256(file.sha256)
+                          ? file.sha256.toLowerCase()
+                          : null;
                         const curlCmd = `curl -fLO ${window.location.origin}${file.download_url}`;
 
                         return (
@@ -228,11 +241,7 @@ export function ArtifactDetail(props: ArtifactDetailProps) {
                                   ariaLabel={`Copy curl for ${file.name}`}
                                   value={curlCmd}
                                 />
-                                <a
-                                  class="btn btn-sm"
-                                  href={file.download_url}
-                                  download={file.name}
-                                >
+                                <a class="btn btn-sm" href={file.download_url} download={file.name}>
                                   Download
                                 </a>
                               </div>

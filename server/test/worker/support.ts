@@ -2,12 +2,18 @@ import { SELF, env, runInDurableObject } from "cloudflare:test";
 import { sourceObjectName } from "../../src/worker/domain/gate-client";
 import { signBytes } from "../../src/worker/domain/sign";
 import type { SessionDO } from "../../src/worker/durable-objects/session";
-import { decodeB64Url, decodeHex, encodeB64Url, encodeHex, sha256, utf8 } from "../../src/shared/bytes";
+import {
+  decodeB64Url,
+  decodeHex,
+  encodeB64Url,
+  encodeHex,
+  sha256,
+  utf8,
+} from "../../src/shared/bytes";
 import { protocol } from "../../src/shared/protocol";
 
 export const ORIGIN = "http://127.0.0.1:8787";
-export const SHARE_URI =
-  "hysteria2://example-auth-not-a-secret@192.0.2.1:443/?sni=example.invalid";
+export const SHARE_URI = "hysteria2://example-auth-not-a-secret@192.0.2.1:443/?sni=example.invalid";
 export const CIPHERTEXT = "example-ciphertext-not-a-secret";
 
 export interface Receiver {
@@ -236,7 +242,9 @@ export async function dumpSession(name: string): Promise<SessionDump> {
         envelope: string | null;
         envelope_sha256: string | null;
         expires_at: number | null;
-      }>("SELECT pubkey, state, op, envelope, envelope_sha256, expires_at FROM session WHERE id = 1")
+      }>(
+        "SELECT pubkey, state, op, envelope, envelope_sha256, expires_at FROM session WHERE id = 1",
+      )
       .toArray();
     const all = state.storage.sql.exec("SELECT * FROM session WHERE id = 1").toArray();
     const alarm = await state.storage.getAlarm();

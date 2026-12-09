@@ -26,15 +26,17 @@ async function serveHtmlAsset(
 export function createWebRoutes(): Hono<{ Bindings: Env }> {
   const router = new Hono<{ Bindings: Env }>();
 
-  router.on(["GET", "HEAD"], "/", (c) => serveHtmlAsset(c.req.raw, c.env.ASSETS, "/index.html", false));
+  router.on(["GET", "HEAD"], "/", (c) =>
+    serveHtmlAsset(c.req.raw, c.env.ASSETS, "/index.html", false),
+  );
   router.on(["GET", "HEAD"], "/index.html", (c) =>
     serveHtmlAsset(c.req.raw, c.env.ASSETS, "/index.html", false),
   );
   router.on(["GET", "HEAD"], protocol.routes.page, (c) =>
-    serveHtmlAsset(c.req.raw, c.env.ASSETS, "/p.html", true),
+    serveHtmlAsset(c.req.raw, c.env.ASSETS, "/index.html", true),
   );
   router.on(["GET", "HEAD"], "/p.html", (c) =>
-    serveHtmlAsset(c.req.raw, c.env.ASSETS, "/p.html", true),
+    serveHtmlAsset(c.req.raw, c.env.ASSETS, "/index.html", true),
   );
 
   router.on(["GET", "HEAD"], "*", (c) => c.env.ASSETS.fetch(c.req.raw));

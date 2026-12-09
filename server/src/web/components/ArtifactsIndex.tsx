@@ -29,7 +29,13 @@ export function ArtifactsIndex(props: ArtifactsIndexProps) {
   };
 
   const openArtifact = (href: string) => (event: MouseEvent) => {
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+    if (
+      event.defaultPrevented ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
       return;
     }
     event.preventDefault();
@@ -54,8 +60,8 @@ export function ArtifactsIndex(props: ArtifactsIndexProps) {
           <section class="empty-state">
             <h2>No artifacts published yet</h2>
             <p>
-              Upload binaries directly to the R2 bucket using the &lt;name&gt;/&lt;version&gt;/&lt;filename&gt;
-              key structure:
+              Upload binaries directly to the R2 bucket using the
+              &lt;name&gt;/&lt;version&gt;/&lt;filename&gt; key structure:
             </p>
             <pre class="mono">
               {`bunx wrangler r2 object put devctl-artifacts/mihomo/v1.19.0/mihomo-darwin-arm64-v1.19.0.gz \\\n  --file ./mihomo-darwin-arm64-v1.19.0.gz --remote`}

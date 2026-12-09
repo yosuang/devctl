@@ -1,5 +1,5 @@
 import { SELF, env } from "cloudflare:test";
-import { beforeEach, expect, it } from "vitest";
+import { beforeEach, expect, it } from "vite-plus/test";
 import { handleArtifacts } from "../../src/worker/routes/artifacts";
 import { DEFAULT_PERMISSIONS_POLICY, WEB_CSP } from "../../src/worker/security";
 import { ORIGIN } from "./support";

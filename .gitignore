@@ -21,6 +21,7 @@
 # Server toolchain
 /server/node_modules/
 /server/.wrangler/
+/server/.vitest/
 /server/dist/
 /server/worker-configuration.d.ts
 

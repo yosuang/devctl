@@ -1,5 +1,5 @@
 import { env, runInDurableObject } from "cloudflare:test";
-import { expect, it } from "vitest";
+import { expect, it } from "vite-plus/test";
 import { encodeHex, sha256 } from "../../src/shared/bytes";
 import { protocol } from "../../src/shared/protocol";
 import {
@@ -131,7 +131,10 @@ it("unauthenticated websocket never receives ciphertext; authenticated socket re
   expect(helloAck.type).toBe("hello");
 
   const realEnvelope = await sealRealEnvelope(session.name, session.key, SHARE_URI);
-  const submitted = await session.stub.submit({ sessionHash: session.name, envelope: realEnvelope });
+  const submitted = await session.stub.submit({
+    sessionHash: session.name,
+    envelope: realEnvelope,
+  });
   expect(submitted.state).toBe("submitted");
 
   const pushed = JSON.parse(await waitMsg(2)) as {

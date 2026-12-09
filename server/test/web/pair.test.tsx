@@ -196,21 +196,27 @@ it("keeps camera hidden on permission denial and stops media tracks when togglin
     expect(video.hidden).toBe(true);
 
     scanButton.click();
-    await settleAsync();
+    await vi.waitFor(() => {
+      flush();
+      expect(host.querySelector("#status")?.textContent).toContain("Camera permission was denied");
+    });
     expect(scannerBox.hidden).toBe(true);
     expect(video.hidden).toBe(true);
-    expect(host.querySelector("#status")?.textContent).toContain("Camera permission was denied");
 
     allowCamera = true;
     scanButton.click();
-    await settleAsync();
-    expect(scannerBox.hidden).toBe(false);
+    await vi.waitFor(() => {
+      flush();
+      expect(scannerBox.hidden).toBe(false);
+    });
     expect(video.hidden).toBe(false);
     expect(scanButton.getAttribute("aria-pressed")).toBe("true");
 
     scanButton.click();
-    await settleAsync();
-    expect(stoppedTracks).toBe(1);
+    await vi.waitFor(() => {
+      flush();
+      expect(stoppedTracks).toBe(1);
+    });
     expect(scannerBox.hidden).toBe(true);
     expect(video.hidden).toBe(true);
     expect(scanButton.getAttribute("aria-pressed")).toBe("false");
@@ -233,7 +239,7 @@ it("handles invalid hash, Clear button, and cancelling camera mid-flight", async
   const keyBytes = new Uint8Array(32).fill(0x88);
   const hash = `#sc=${encodeB64Url(scBytes)}&k=${encodeB64Url(keyBytes)}`;
 
-  let resolveMedia!: (stream: unknown) => void;
+  let resolveMedia: ((stream: unknown) => void) | undefined;
   let lateStopped = 0;
   Object.defineProperty(navigator, "mediaDevices", {
     configurable: true,
@@ -282,14 +288,17 @@ it("handles invalid hash, Clear button, and cancelling camera mid-flight", async
 
   const scanBtn = host.querySelector("#scan") as HTMLButtonElement;
   scanBtn.click();
-  await settleAsync();
+  await vi.waitFor(() => {
+    expect(resolveMedia).toBeTypeOf("function");
+  });
   dispose();
 
-  resolveMedia({
+  resolveMedia?.({
     getTracks() {
       return [{ stop: () => (lateStopped += 1) }];
     },
   });
-  await settleAsync();
-  expect(lateStopped).toBe(1);
+  await vi.waitFor(() => {
+    expect(lateStopped).toBe(1);
+  });
 });

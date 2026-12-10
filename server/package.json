@@ -3,8 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vp build && wrangler dev --ip 127.0.0.1",
-    "dev:web": "vp dev --host 127.0.0.1",
+    "dev": "vp dev --host 127.0.0.1",
     "build": "vp build",
     "types": "wrangler types",
     "typecheck": "wrangler types && tsc --noEmit -p tsconfig.worker.json && tsc --noEmit -p tsconfig.web.json",
@@ -25,6 +24,7 @@
     "solid-js": "^2.0.5"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "1.72.1",
     "@cloudflare/vitest-plugin": "^1.11.1",
     "@hono/cli": "^1.0.0",
     "@solidjs/vite-plugin": "^3.0.1",

@@ -1,4 +1,5 @@
 import type { AppRoute } from "../lib/router";
+import styles from "../styles/app.module.css";
 
 export interface SiteHeaderProps {
   route: AppRoute;
@@ -24,15 +25,15 @@ export function SiteHeader(props: SiteHeaderProps) {
   const isArtifacts = () => props.route.kind === "artifacts" || props.route.kind === "artifact";
 
   return (
-    <header class="site-header">
-      <div class="header-inner">
-        <a class="brand" href="/" onClick={handleLink("/")}>
-          <img class="brand-mark" src="/icon.svg" alt="" width="22" height="22" />
+    <header class={styles.siteHeader}>
+      <div class={styles.headerInner}>
+        <a class={styles.brand} href="/" onClick={handleLink("/")}>
+          <img class={styles.brandMark} src="/icon.svg" alt="" width="22" height="22" />
           <span>DevCTL</span>
         </a>
-        <nav class="nav" aria-label="Primary">
+        <nav class={styles.nav} aria-label="Primary">
           <a
-            class={["nav-link", { "is-active": isHome() }]}
+            class={[styles.navLink, isHome() && styles.navLinkActive]}
             href="/"
             aria-current={isHome() ? "page" : undefined}
             onClick={handleLink("/")}
@@ -40,7 +41,7 @@ export function SiteHeader(props: SiteHeaderProps) {
             Overview
           </a>
           <a
-            class={["nav-link", { "is-active": isArtifacts() }]}
+            class={[styles.navLink, isArtifacts() && styles.navLinkActive]}
             href="/artifacts"
             aria-current={isArtifacts() ? "page" : undefined}
             onClick={handleLink("/artifacts")}

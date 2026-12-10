@@ -15,7 +15,8 @@ import {
   type RootArtifactItem,
 } from "../../shared/artifacts";
 import { logResult } from "../log";
-import { applyHtmlSecurityHeaders, baseSecurityHeaders } from "../security";
+import { baseSecurityHeaders } from "../security";
+import { renderWebPage, type PageRenderer } from "./web";
 
 const RANGE_RE = /^bytes=(?:(\d+)-(\d*)|-(\d+))$/;
 const MAX_LIST_PAGES = 10;
@@ -540,29 +541,33 @@ function withVaryAccept(response: Response): Response {
   return new Response(response.body, { status: response.status, headers });
 }
 
-async function serveArtifactsSpa(request: Request, url: URL, assets: Fetcher): Promise<Response> {
-  const pageRes = await assets.fetch(
-    new Request(new URL("/index.html", url), { method: request.method }),
-  );
-  const headers = baseSecurityHeaders("public, max-age=60");
-  headers.set("content-type", "text/html; charset=utf-8");
-  applyHtmlSecurityHeaders(headers, {
-    allowCamera: false,
-    cacheControl: "public, max-age=60",
-    varyAccept: true,
-  });
-  if (request.method === "HEAD") {
-    await pageRes.body?.cancel();
-    return new Response(null, { status: pageRes.status, headers });
+async function loadArtifactJson<T>(
+  responsePromise: Promise<Response>,
+): Promise<
+  { ok: true; status: number; data: T } | { ok: false; status: number; kind: "not_found" | "error" }
+> {
+  const response = await responsePromise;
+  if (response.status === 404) {
+    await response.body?.cancel();
+    return { ok: false, status: 404, kind: "not_found" };
   }
-  return new Response(pageRes.body, { status: pageRes.status, headers });
+  if (!response.ok) {
+    await response.body?.cancel();
+    return { ok: false, status: response.status, kind: "error" };
+  }
+  try {
+    const data = (await response.json()) as T;
+    return { ok: true, status: response.status, data };
+  } catch {
+    return { ok: false, status: response.status, kind: "error" };
+  }
 }
 
 export async function handleArtifacts(
   request: Request,
   url: URL,
   bucket: R2Bucket,
-  assets?: Fetcher,
+  renderPage?: PageRenderer,
 ): Promise<Response> {
   if (request.method !== "GET" && request.method !== "HEAD") {
     return jsonError("method_not_allowed", 405, { allow: "GET, HEAD" });
@@ -572,21 +577,26 @@ export async function handleArtifacts(
     return jsonError(route.error, route.status);
   }
   if (route.kind === "root") {
-    if (assets && prefersHtml(request, url)) {
-      return serveArtifactsSpa(request, url, assets);
+    if (renderPage && prefersHtml(request, url)) {
+      return renderWebPage(request, renderPage, {
+        loadArtifactsIndex: () => loadArtifactJson(handleRoot("GET", bucket)),
+      });
     }
     return withVaryAccept(await handleRoot(request.method, bucket));
   }
   if (route.kind === "artifact") {
-    if (assets && prefersHtml(request, url)) {
-      return serveArtifactsSpa(request, url, assets);
+    if (renderPage && prefersHtml(request, url)) {
+      return renderWebPage(request, renderPage, {
+        loadArtifactDetail: (name: string) =>
+          loadArtifactJson(handleArtifactDetail("GET", name, bucket)),
+      });
     }
     return withVaryAccept(await handleArtifactDetail(request.method, route.name, bucket));
   }
   return handleFileDownload(request, route.name, route.version, route.filename, bucket);
 }
 
-export function createArtifactRoutes(): Hono<{ Bindings: Env }> {
+export function createArtifactRoutes(renderPage?: PageRenderer): Hono<{ Bindings: Env }> {
   const router = new Hono<{ Bindings: Env }>();
 
   const dispatch = async (request: Request, env: Env | undefined): Promise<Response> => {
@@ -596,7 +606,7 @@ export function createArtifactRoutes(): Hono<{ Bindings: Env }> {
       logResult("artifacts", response.status);
       return response;
     }
-    const response = await handleArtifacts(request, url, env!.ARTIFACTS, env?.ASSETS);
+    const response = await handleArtifacts(request, url, env!.ARTIFACTS, renderPage);
     logResult("artifacts", response.status);
     return response;
   };

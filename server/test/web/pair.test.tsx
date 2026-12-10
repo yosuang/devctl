@@ -211,6 +211,7 @@ it("keeps camera hidden on permission denial and stops media tracks when togglin
     });
     expect(video.hidden).toBe(false);
     expect(scanButton.getAttribute("aria-pressed")).toBe("true");
+    expect(scanButton.textContent).toContain("Stop scan");
 
     scanButton.click();
     await vi.waitFor(() => {

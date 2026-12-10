@@ -157,14 +157,12 @@ describe("protocol vocabulary and invariants", () => {
       expect(content).not.toContain("eval(");
     }
 
-    for (const htmlFile of ["index.html"]) {
-      const html = readFileSync(join(rootDir, htmlFile), "utf8");
-      expect(html).not.toContain("<style");
-      expect(html).not.toContain("style=");
-      expect(html).not.toContain("javascript:");
-      for (const word of protocol.browser_forbidden_identifiers) {
-        expect(html.includes(word)).toBe(false);
-      }
+    const docSource = readFileSync(join(rootDir, "src/web/Document.tsx"), "utf8");
+    expect(docSource).not.toContain("<style");
+    expect(docSource).not.toContain("style=");
+    expect(docSource).not.toContain("javascript:");
+    for (const word of protocol.browser_forbidden_identifiers) {
+      expect(docSource.includes(word)).toBe(false);
     }
   });
 });

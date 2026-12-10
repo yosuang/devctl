@@ -2,9 +2,8 @@ import { render } from "@solidjs/web";
 import { flush } from "solid-js";
 import { expect, it, vi } from "vite-plus/test";
 import { App } from "../../src/web/App";
-import { connectWebMcp } from "../../src/web/lib/agent";
 
-it("renders App navigation across routes and registers WebMCP tools", async () => {
+it("renders App navigation across public routes and registers WebMCP tools only in PublicLayout", async () => {
   const registered = new Map<string, { execute: (input: object) => Promise<unknown> }>();
   Object.assign(document, {
     modelContext: {
@@ -26,7 +25,6 @@ it("renders App navigation across routes and registers WebMCP tools", async () =
   );
   vi.stubGlobal("fetch", fetchMock);
 
-  const unregister = connectWebMcp();
   const host = document.createElement("div");
   document.body.append(host);
   const dispose = render(() => <App initialPath="/" />, host);
@@ -48,8 +46,33 @@ it("renders App navigation across routes and registers WebMCP tools", async () =
     expect(host.textContent).toContain("No artifacts published yet");
   } finally {
     dispose();
-    unregister();
     vi.unstubAllGlobals();
+    delete (document as { modelContext?: unknown }).modelContext;
+  }
+});
+
+it("renders /p inside SensitiveLayout without SiteHeader or WebMCP registration", () => {
+  const registered = new Map<string, unknown>();
+  Object.assign(document, {
+    modelContext: {
+      registerTool: async (tool: { name: string }) => {
+        registered.set(tool.name, tool);
+      },
+    },
+  });
+
+  const host = document.createElement("div");
+  document.body.append(host);
+  const dispose = render(() => <App initialPath="/p" />, host);
+  flush();
+
+  try {
+    expect(host.querySelector("#card")).not.toBeNull();
+    expect(host.textContent).toContain("Send configuration");
+    expect(host.querySelector('nav[aria-label="Primary"]')).toBeNull();
+    expect(registered.size).toBe(0);
+  } finally {
+    dispose();
     delete (document as { modelContext?: unknown }).modelContext;
   }
 });

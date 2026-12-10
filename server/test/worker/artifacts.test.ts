@@ -1,7 +1,7 @@
 import { SELF, env } from "cloudflare:test";
 import { beforeEach, expect, it } from "vite-plus/test";
 import { handleArtifacts } from "../../src/worker/routes/artifacts";
-import { DEFAULT_PERMISSIONS_POLICY, WEB_CSP } from "../../src/worker/security";
+import { buildWebCsp, DEFAULT_PERMISSIONS_POLICY } from "../../src/worker/security";
 import { ORIGIN } from "./support";
 
 beforeEach(async () => {
@@ -180,20 +180,29 @@ it("enforces strictly read-only methods and rejects encoded traversal", async ()
   expect(await encodedSlash.json()).toEqual({ error: "bad_request" });
 });
 
-it("serves SolidJS SPA HTML on Accept: text/html and JSON on ?format=json", async () => {
+it("serves Solid 2 Start SSR HTML on Accept: text/html and JSON on ?format=json", async () => {
   await env.ARTIFACTS.put("pi/v0.42.0/pi-darwin-arm64.tar.gz", "pi-archive");
+
+  const assertNonceCsp = (res: Response): string => {
+    const csp = res.headers.get("content-security-policy") ?? "";
+    const nonce = /script-src 'self' 'nonce-([A-Za-z0-9_-]+)'/.exec(csp)?.[1];
+    expect(nonce).toBeTruthy();
+    expect(csp).toBe(buildWebCsp({ scriptNonce: nonce }));
+    return nonce!;
+  };
 
   const homeRes = await SELF.fetch(`${ORIGIN}/`, {
     headers: { accept: "text/html,application/xhtml+xml" },
   });
   expect(homeRes.status).toBe(200);
   expect(homeRes.headers.get("content-type")).toContain("text/html");
-  expect(homeRes.headers.get("content-security-policy")).toBe(WEB_CSP);
+  assertNonceCsp(homeRes);
   expect(homeRes.headers.get("x-frame-options")).toBe("DENY");
   expect(homeRes.headers.get("x-content-type-options")).toBe("nosniff");
   expect(homeRes.headers.get("permissions-policy")).toBe(DEFAULT_PERMISSIONS_POLICY);
   const homeHtml = await homeRes.text();
   expect(homeHtml).toContain("DevCTL");
+  expect(homeHtml).toContain("Developer control, in a single CLI.");
   expect(homeHtml).not.toContain("DevCTL Coordinator");
 
   const listHtmlRes = await SELF.fetch(`${ORIGIN}/artifacts`, {
@@ -202,16 +211,19 @@ it("serves SolidJS SPA HTML on Accept: text/html and JSON on ?format=json", asyn
   expect(listHtmlRes.status).toBe(200);
   expect(listHtmlRes.headers.get("content-type")).toContain("text/html");
   expect(listHtmlRes.headers.get("vary")).toBe("Accept");
-  expect(listHtmlRes.headers.get("content-security-policy")).toBe(WEB_CSP);
+  assertNonceCsp(listHtmlRes);
   expect(listHtmlRes.headers.get("x-frame-options")).toBe("DENY");
-  expect(await listHtmlRes.text()).toContain('<div id="root"></div>');
+  const listHtml = await listHtmlRes.text();
+  expect(listHtml).toContain("<h1>Artifacts</h1>");
+  expect(listHtml).toContain("/artifacts/pi");
 
   const detailHtmlRes = await SELF.fetch(`${ORIGIN}/artifacts/mihomo`, {
     headers: { accept: "text/html" },
   });
   expect(detailHtmlRes.status).toBe(200);
   expect(detailHtmlRes.headers.get("vary")).toBe("Accept");
-  expect(detailHtmlRes.headers.get("content-security-policy")).toBe(WEB_CSP);
+  assertNonceCsp(detailHtmlRes);
+  expect(await detailHtmlRes.text()).toContain("Artifact not found");
 
   const forceJsonRes = await SELF.fetch(`${ORIGIN}/artifacts?format=json`, {
     headers: { accept: "text/html" },

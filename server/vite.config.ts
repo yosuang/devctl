@@ -1,3 +1,4 @@
+import { cloudflare } from "@cloudflare/vite-plugin";
 import { cloudflareTest } from "@cloudflare/vitest-plugin";
 import solid from "@solidjs/vite-plugin";
 import { defineConfig, lazyPlugins } from "vite-plus";
@@ -17,27 +18,30 @@ export default defineConfig({
       typeCheck: true,
     },
   },
-  plugins: lazyPlugins(() => [solid()]),
+  plugins: lazyPlugins(() => [
+    cloudflare({
+      viteEnvironment: { name: "ssr" },
+    }),
+    solid({
+      ssr: true,
+      start: {
+        app: "src/web/App.tsx",
+        document: "src/web/Document.tsx",
+        renderMode: "async",
+        productionErrorBoundary: false,
+      },
+    }),
+  ]),
   optimizeDeps: {
     exclude: ["@ui-sdk/core"],
   },
   publicDir: "public",
   build: {
-    outDir: "dist/client",
-    emptyOutDir: true,
     sourcemap: false,
   },
   server: {
     host: "127.0.0.1",
     port: 5173,
-    proxy: {
-      "/v1": {
-        target: "http://127.0.0.1:8787",
-        ws: true,
-      },
-      "/install.sh": "http://127.0.0.1:8787",
-      "/install.ps1": "http://127.0.0.1:8787",
-    },
   },
   test: {
     projects: [
@@ -49,7 +53,11 @@ export default defineConfig({
         },
       },
       {
-        extends: true,
+        extends: false,
+        plugins: [solid()],
+        optimizeDeps: {
+          exclude: ["@ui-sdk/core"],
+        },
         test: {
           name: "web",
           environment: "jsdom",
@@ -62,7 +70,7 @@ export default defineConfig({
         extends: false,
         plugins: [
           cloudflareTest({
-            wrangler: { configPath: "./wrangler.jsonc" },
+            wrangler: { configPath: "./dist/server/wrangler.json" },
           }),
         ],
         server: {

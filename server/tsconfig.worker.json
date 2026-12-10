@@ -2,7 +2,7 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "lib": ["ESNext"],
-    "types": ["@cloudflare/vitest-plugin/types", "node"]
+    "types": ["@cloudflare/vitest-plugin/types", "@solidjs/vite-plugin/virtual-modules", "node"]
   },
   "include": [
     "src/shared/**/*.ts",

@@ -1,8 +1,8 @@
 import { SELF, createExecutionContext, env, waitOnExecutionContext } from "cloudflare:test";
 import { expect, it, vi } from "vite-plus/test";
-import worker from "../../src/worker/index";
+import app from "../../src/worker/app";
 import { logError, logEvent, type LogFields } from "../../src/worker/log";
-import { CAMERA_PERMISSIONS_POLICY, WEB_CSP } from "../../src/worker/security";
+import { buildWebCsp, CAMERA_PERMISSIONS_POLICY } from "../../src/worker/security";
 import { decodeB64Url, encodeB64Url, encodeHex, sha256, utf8 } from "../../src/shared/bytes";
 import { protocol } from "../../src/shared/protocol";
 import { sealPayload, sessionParamsFromHash } from "../../src/web/lib/seal";
@@ -39,7 +39,7 @@ it("GET on session API fails closed and unknown sessions return 404 without DB w
   expect(headSocket.status).toBe(405);
 
   const headCtx = createExecutionContext();
-  const headUpgrade = await worker.fetch(
+  const headUpgrade = await app.fetch(
     new Request(`${ORIGIN}${protocol.routes.session_socket}`, {
       method: "HEAD",
       headers: { Upgrade: "websocket", [protocol.session_header]: name },
@@ -220,22 +220,44 @@ it("logs and error bodies omit sensitive material", async () => {
   expect(errorLines[0]).toContain('"event":"error"');
 });
 
-it("GET /p enforces CSP, no-store, and camera Permissions-Policy headers", async () => {
+it("GET /p enforces per-request CSP nonce, no-store, camera Permissions-Policy, and SSR markup", async () => {
   const response = await SELF.fetch(`${ORIGIN}/p`);
   expect(response.status).toBe(200);
-  expect(response.headers.get("content-security-policy")).toBe(WEB_CSP);
+  const csp = response.headers.get("content-security-policy") ?? "";
+  const nonceMatch = /script-src 'self' 'nonce-([A-Za-z0-9_-]+)'/.exec(csp);
+  expect(nonceMatch).not.toBeNull();
+  const nonce = nonceMatch![1]!;
+  expect(csp).toBe(buildWebCsp({ scriptNonce: nonce }));
   expect(response.headers.get("cache-control")).toBe("no-store");
   expect(response.headers.get("x-frame-options")).toBe("DENY");
   expect(response.headers.get("x-content-type-options")).toBe("nosniff");
   expect(response.headers.get("referrer-policy")).toBe("no-referrer");
   expect(response.headers.get("permissions-policy")).toBe(CAMERA_PERMISSIONS_POLICY);
+
   const html = await response.text();
-  expect(html).toContain('<div id="root"></div>');
+  expect(html).toContain("<title>Send configuration — DevCTL</title>");
+  expect(html).toMatch(/<main\b[^>]*id="card"/);
+  expect(html).toContain("Send configuration");
+  expect(html).toMatch(/<link rel="stylesheet" href="\/assets\/[^"]+\.css"/);
   expect(html).not.toContain("<style");
   expect(html).not.toContain("style=");
+
+  const scriptTags = html.match(/<script\b[^>]*>/g) ?? [];
+  expect(scriptTags.length).toBeGreaterThanOrEqual(2);
+  for (const tag of scriptTags) {
+    expect(tag).toContain(`nonce="${nonce}"`);
+  }
+
   for (const word of protocol.browser_forbidden_identifiers) {
     expect(html.includes(word), word).toBe(false);
   }
+
+  const secondResponse = await SELF.fetch(`${ORIGIN}/p`);
+  const secondCsp = secondResponse.headers.get("content-security-policy") ?? "";
+  const secondNonce = /script-src 'self' 'nonce-([A-Za-z0-9_-]+)'/.exec(secondCsp)?.[1];
+  expect(secondNonce).toBeTruthy();
+  expect(secondNonce).not.toBe(nonce);
+  await secondResponse.body?.cancel();
 });
 
 it("a declared oversized body is refused before a durable object write", async () => {

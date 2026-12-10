@@ -3,8 +3,8 @@ import { Field, FieldLabel } from "@ui-sdk/solid/field";
 import { Textarea } from "@ui-sdk/solid/textarea";
 import { Toggle, ToggleIcon } from "@ui-sdk/solid/toggle";
 import { createSignal, onSettled } from "solid-js";
-import { PAIR_PROTOCOL } from "../lib/pair-constants";
 import { formatCountdown } from "../lib/format";
+import { PAIR_PROTOCOL } from "../lib/pair-constants";
 import { createCameraScanner, stopVideoStream } from "../lib/scanner";
 import {
   postPairJson,
@@ -14,6 +14,7 @@ import {
   type PairPost,
   type SessionParams,
 } from "../lib/seal";
+import styles from "../styles/pair.module.css";
 
 const LOW_TIME_MS = 60_000;
 
@@ -219,15 +220,15 @@ export function PairCard(props: PairCardProps) {
   };
 
   return (
-    <div class="page-shell">
-      <main id="card" class="card" data-state={cardState()}>
-        <div class="brand-row">
-          <div class="brand">
-            <img class="brand-mark" src="/icon.svg" alt="" width="20" height="20" />
-            <span class="brand-name">DevCTL</span>
+    <>
+      <main id="card" class={styles.card} data-state={cardState()}>
+        <div class={styles.brandRow}>
+          <div class={styles.brand}>
+            <img class={styles.brandMark} src="/icon.svg" alt="" width="20" height="20" />
+            <span>DevCTL</span>
           </div>
-          <span class="e2e-badge">
-            <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <span class={styles.e2eBadge}>
+            <svg class={styles.icon} viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <rect
                 x="3"
                 y="7"
@@ -248,35 +249,37 @@ export function PairCard(props: PairCardProps) {
           </span>
         </div>
 
-        <header class="card-header">
+        <header class={styles.cardHeader}>
           <h1>Send configuration</h1>
-          <p class="subtitle">Verify the session code matches your terminal before sending.</p>
+          <p class={styles.subtitle}>
+            Verify the session code matches your terminal before sending.
+          </p>
         </header>
 
         <section
           id="session-bar"
-          class="session-bar"
+          class={styles.sessionBar}
           aria-label="Session details"
           hidden={!sessionVisible()}
         >
-          <div class="session-code">
-            <span class="meta-label">Session code</span>
-            <p id="fingerprint" class="fingerprint-value mono">
+          <div class={styles.sessionCode}>
+            <span class={styles.metaLabel}>Session code</span>
+            <p id="fingerprint" class={[styles.fingerprintValue, "mono"]}>
               {fingerprintText()}
             </p>
           </div>
-          <div id="countdown-pill" class="countdown-pill" data-urgency={urgency()}>
-            <span class="live-dot" aria-hidden="true" />
-            <p id="countdown" class="countdown-value mono num">
+          <div id="countdown-pill" class={styles.countdownPill} data-urgency={urgency()}>
+            <span class={styles.liveDot} aria-hidden="true" />
+            <p id="countdown" class={[styles.countdownValue, "mono", "num"]}>
               {countdownText()}
             </p>
           </div>
         </section>
 
-        <div id="scanner-box" class="scanner-box" hidden={!scanning()}>
+        <div id="scanner-box" class={styles.scannerBox} hidden={!scanning()}>
           <video
             id="camera"
-            class="camera-video"
+            class={styles.cameraVideo}
             ref={(el) => {
               videoEl = el;
             }}
@@ -285,23 +288,23 @@ export function PairCard(props: PairCardProps) {
             playsinline
             hidden={!scanning()}
           />
-          <div class="scanner-overlay" aria-hidden="true">
-            <div class="scanner-reticle">
+          <div class={styles.scannerOverlay} aria-hidden="true">
+            <div class={styles.scannerReticle}>
               <span />
               <span />
               <span />
               <span />
             </div>
-            <span class="scanner-hint">Align QR code within frame</span>
+            <span class={styles.scannerHint}>Align QR code within frame</span>
           </div>
         </div>
 
-        <Field class="field-group" disabled={!isActive()}>
-          <div class="field-head">
+        <Field class={styles.fieldGroup} disabled={!isActive()}>
+          <div class={styles.fieldHead}>
             <FieldLabel>Node URI or Mihomo YAML</FieldLabel>
             <Button
               id="clear"
-              class="text-btn"
+              class={styles.textBtn}
               hidden={!canClear()}
               disabled={!canClear()}
               onClick={handleClear}
@@ -311,7 +314,7 @@ export function PairCard(props: PairCardProps) {
           </div>
           <Textarea
             id="payload"
-            class="payload-textarea"
+            class={styles.payloadTextarea}
             rows={5}
             placeholder="vless://...  ss://...  hy2://...  or Mihomo YAML"
             spellcheck={false}
@@ -323,16 +326,16 @@ export function PairCard(props: PairCardProps) {
           />
         </Field>
 
-        <div class="actions">
+        <div class={styles.actions}>
           <Toggle
             id="scan"
-            class="btn btn-secondary"
+            class={[styles.btn, styles.btnSecondary]}
             pressed={scanning()}
             disabled={!isActive()}
             onPressedChange={handleScanChange}
           >
             <ToggleIcon>
-              <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <svg class={styles.icon} viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path
                   d="M2.5 5.5V3.5A1 1 0 0 1 3.5 2.5H5.5M10.5 2.5H12.5A1 1 0 0 1 13.5 3.5V5.5M13.5 10.5V12.5A1 1 0 0 1 12.5 13.5H10.5M5.5 13.5H3.5A1 1 0 0 1 2.5 12.5V10.5"
                   stroke="currentColor"
@@ -350,17 +353,17 @@ export function PairCard(props: PairCardProps) {
                 />
               </svg>
             </ToggleIcon>
-            <span id="scan-label">Scan QR</span>
+            <span id="scan-label">{scanning() ? "Stop scan" : "Scan QR"}</span>
           </Toggle>
 
           <Button
             id="submit"
-            class="btn btn-primary"
+            class={[styles.btn, styles.btnPrimary]}
             disabled={!canSubmit()}
             data-agent-confirm="Encrypt and send this configuration to the paired DevCTL terminal"
             onClick={handleSubmit}
           >
-            <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <svg class={styles.icon} viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path
                 d="M13.5 2.5L7.2 8.8M13.5 2.5L9.5 13.5L7.2 8.8L2.5 6.5L13.5 2.5Z"
                 stroke="currentColor"
@@ -373,13 +376,19 @@ export function PairCard(props: PairCardProps) {
           </Button>
         </div>
 
-        <p id="status" class="status" role="status" aria-live="polite" data-tone={statusTone()}>
+        <p
+          id="status"
+          class={styles.status}
+          role="status"
+          aria-live="polite"
+          data-tone={statusTone()}
+        >
           {statusText()}
         </p>
       </main>
 
-      <footer class="trust-note">
-        <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <footer class={styles.trustNote}>
+        <svg class={styles.icon} viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path
             d="M8 1.8L3 3.8V7.6C3 10.9 5.1 13.5 8 14.3C10.9 13.5 13 10.9 13 7.6V3.8L8 1.8Z"
             stroke="currentColor"
@@ -396,6 +405,6 @@ export function PairCard(props: PairCardProps) {
         </svg>
         <span>Encrypted locally with AES-256-GCM before upload · One-time handoff</span>
       </footer>
-    </div>
+    </>
   );
 }

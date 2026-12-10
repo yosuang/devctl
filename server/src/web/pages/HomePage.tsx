@@ -1,4 +1,5 @@
 import { InstallWidget, type InstallPlatform } from "../components/InstallWidget";
+import styles from "../styles/app.module.css";
 
 export interface HomePageProps {
   origin?: string;
@@ -7,10 +8,10 @@ export interface HomePageProps {
 
 export function HomePage(props: HomePageProps) {
   return (
-    <main class="container landing-main">
-      <section id="install" class="landing-hero">
+    <main class={[styles.container, styles.landingMain]}>
+      <section id="install" class={styles.landingHero}>
         <h1>DevCTL</h1>
-        <p class="lead">Developer control, in a single CLI.</p>
+        <p class={styles.lead}>Developer control, in a single CLI.</p>
         <InstallWidget origin={props.origin} initialPlatform={props.initialPlatform} />
       </section>
     </main>

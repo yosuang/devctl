@@ -116,7 +116,7 @@ it("renders artifact detail, filters versions via ui-sdk SegmentedControl, and r
   await settleAsync();
 
   try {
-    expect(host.querySelectorAll("section.release")).toHaveLength(2);
+    expect(host.querySelectorAll("section[data-release]")).toHaveLength(2);
     const verifyLinks = [...host.querySelectorAll("a")].filter(
       (a) => a.textContent === "Verify on GitHub",
     );
@@ -144,7 +144,7 @@ it("renders artifact detail, filters versions via ui-sdk SegmentedControl, and r
     expect(selectResult.ok, selectResult.error?.message).toBe(true);
     flush();
 
-    expect(host.querySelectorAll("section.release")).toHaveLength(1);
+    expect(host.querySelectorAll("section[data-release]")).toHaveLength(1);
     expect(host.textContent).toContain("mihomo-darwin-arm64.gz");
   } finally {
     dispose();

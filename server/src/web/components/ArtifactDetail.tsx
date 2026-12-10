@@ -10,9 +10,11 @@ import {
 } from "../../shared/artifacts";
 import { copyText } from "../lib/clipboard";
 import { formatBytes, formatDate, formatPlatform, newestDateFromFiles } from "../lib/format";
+import { currentOrigin } from "../lib/router";
+import styles from "../styles/app.module.css";
 
 interface CopyButtonProps {
-  class: string;
+  class: string | Array<string | undefined>;
   idleLabel: string;
   ariaLabel: string;
   value: string;
@@ -101,9 +103,11 @@ export function ArtifactDetail(props: ArtifactDetailProps) {
   const safeFiles = (files: readonly ArtifactFileEntry[]) =>
     files.filter((file) => typeof file.name === "string" && isSafeDownloadPath(file.download_url));
 
+  const origin = currentOrigin();
+
   return (
     <>
-      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <nav class={styles.breadcrumb} aria-label="Breadcrumb">
         <a href="/artifacts" onClick={navigateBack}>
           Artifacts
         </a>
@@ -111,19 +115,19 @@ export function ArtifactDetail(props: ArtifactDetailProps) {
         <span class="mono">{props.name}</span>
       </nav>
 
-      <div class="page-head">
+      <div class={styles.pageHead}>
         <div>
           <h1 class="mono">{props.name}</h1>
-          <p class="page-sub num">{summaryText()}</p>
+          <p class={[styles.pageSub, "num"]}>{summaryText()}</p>
         </div>
-        <div class="actions">
+        <div class={styles.actions}>
           <a
-            class="btn btn-sm mono"
+            class={[styles.btn, styles.btnSm, "mono"]}
             href={`/artifacts/${encodeURIComponent(props.name)}?format=json`}
           >
             JSON
           </a>
-          <a class="btn btn-sm" href="/artifacts" onClick={navigateBack}>
+          <a class={[styles.btn, styles.btnSm]} href="/artifacts" onClick={navigateBack}>
             All Artifacts
           </a>
         </div>
@@ -131,7 +135,7 @@ export function ArtifactDetail(props: ArtifactDetailProps) {
 
       <Show when={versions().length > 1}>
         <SegmentedControl
-          class="filter-pills"
+          class={styles.filterPills}
           aria-label="Filter version"
           value={activeVersion()}
           onValueChange={(next) => {
@@ -157,20 +161,20 @@ export function ArtifactDetail(props: ArtifactDetailProps) {
             const upstream = isSafeHttpsUrl(ver.upstream_url) ? ver.upstream_url : null;
 
             return (
-              <section class="release">
-                <div class="release-head">
-                  <div class="release-tag">
+              <section class={styles.release} data-release={ver.version}>
+                <div class={styles.releaseHead}>
+                  <div class={styles.releaseTag}>
                     <span class="mono">{ver.version}</span>
                     <Show when={props.detail.latest === ver.version}>
-                      <span class="badge badge-accent">Latest</span>
+                      <span class={[styles.badge, styles.badgeAccent]}>Latest</span>
                     </Show>
                   </div>
-                  <div class="release-side">
-                    <div class="release-meta num">{metaText}</div>
+                  <div class={styles.releaseSide}>
+                    <div class={[styles.releaseMeta, "num"]}>{metaText}</div>
                     <Show when={upstream}>
                       {(url) => (
                         <a
-                          class="btn btn-sm"
+                          class={[styles.btn, styles.btnSm]}
                           href={url()}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -182,13 +186,13 @@ export function ArtifactDetail(props: ArtifactDetailProps) {
                   </div>
                 </div>
 
-                <table class="table table-row-hover">
+                <table class={[styles.table, styles.tableRowHover]}>
                   <thead>
                     <tr>
                       <th>File</th>
-                      <th class="cell-right">Size</th>
-                      <th class="cell-right hide-sm">Uploaded</th>
-                      <th class="cell-right" />
+                      <th class={styles.cellRight}>Size</th>
+                      <th class={[styles.cellRight, styles.hideSm]}>Uploaded</th>
+                      <th class={styles.cellRight} />
                     </tr>
                   </thead>
                   <tbody>
@@ -198,27 +202,27 @@ export function ArtifactDetail(props: ArtifactDetailProps) {
                         const digest = isValidSha256(file.sha256)
                           ? file.sha256.toLowerCase()
                           : null;
-                        const curlCmd = `curl -fLO ${window.location.origin}${file.download_url}`;
+                        const curlCmd = `curl -fLO ${origin}${file.download_url}`;
 
                         return (
                           <tr>
                             <td>
                               <a
-                                class="mono file-name"
+                                class={["mono", styles.fileName]}
                                 href={file.download_url}
                                 download={file.name}
                               >
                                 {file.name}
                               </a>
                               <Show when={platform || digest}>
-                                <div class="file-meta">
+                                <div class={styles.fileMeta}>
                                   <Show when={platform}>
-                                    <span class="badge mono">{platform}</span>
+                                    <span class={[styles.badge, "mono"]}>{platform}</span>
                                   </Show>
                                   <Show when={digest}>
                                     {(hash) => (
                                       <CopyButton
-                                        class="sha-btn mono"
+                                        class={[styles.shaBtn, "mono"]}
                                         idleLabel={`sha256:${hash().slice(0, 12)}…`}
                                         ariaLabel={`Copy SHA-256 for ${file.name}`}
                                         value={hash()}
@@ -229,19 +233,25 @@ export function ArtifactDetail(props: ArtifactDetailProps) {
                                 </div>
                               </Show>
                             </td>
-                            <td class="cell-right num card-meta">{formatBytes(file.size)}</td>
-                            <td class="cell-right num card-meta hide-sm">
+                            <td class={[styles.cellRight, "num", styles.cardMeta]}>
+                              {formatBytes(file.size)}
+                            </td>
+                            <td class={[styles.cellRight, "num", styles.cardMeta, styles.hideSm]}>
                               {formatDate(file.uploaded)}
                             </td>
-                            <td class="cell-right">
-                              <div class="row-actions">
+                            <td class={styles.cellRight}>
+                              <div class={styles.rowActions}>
                                 <CopyButton
-                                  class="btn btn-sm"
+                                  class={[styles.btn, styles.btnSm]}
                                   idleLabel="Copy curl"
                                   ariaLabel={`Copy curl for ${file.name}`}
                                   value={curlCmd}
                                 />
-                                <a class="btn btn-sm" href={file.download_url} download={file.name}>
+                                <a
+                                  class={[styles.btn, styles.btnSm]}
+                                  href={file.download_url}
+                                  download={file.name}
+                                >
                                   Download
                                 </a>
                               </div>

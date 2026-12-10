@@ -4,10 +4,14 @@ import { logError, routeName } from "./log";
 import { createArtifactRoutes } from "./routes/artifacts";
 import { createInstallRoutes } from "./routes/install";
 import { createSessionRoutes } from "./routes/sessions";
-import { createWebRoutes } from "./routes/web";
+import { createWebRoutes, type PageRenderer } from "./routes/web";
 import { baseSecurityHeaders } from "./security";
 
-export function createApp(): Hono<{ Bindings: Env }> {
+export interface CreateAppOptions {
+  renderPage?: PageRenderer;
+}
+
+export function createApp(options?: CreateAppOptions): Hono<{ Bindings: Env }> {
   const app = new Hono<{ Bindings: Env }>();
 
   app.onError((_err, c) => {
@@ -21,10 +25,10 @@ export function createApp(): Hono<{ Bindings: Env }> {
     });
   });
 
-  app.route("/", createArtifactRoutes());
+  app.route("/", createArtifactRoutes(options?.renderPage));
   app.route("/", createInstallRoutes());
   app.route("/", createSessionRoutes());
-  app.route("/", createWebRoutes());
+  app.route("/", createWebRoutes(options?.renderPage));
 
   return app;
 }

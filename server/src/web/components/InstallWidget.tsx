@@ -1,19 +1,18 @@
+import { getRequestEvent, isServer } from "@solidjs/web";
 import { Button } from "@ui-sdk/solid/button";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/solid/tabs";
 import { createSignal, onSettled } from "solid-js";
 import { copyText } from "../lib/clipboard";
-
-const DEFAULT_ORIGIN = "https://devctl.yosuang.dev";
+import { currentOrigin } from "../lib/router";
+import styles from "../styles/app.module.css";
 
 export type InstallPlatform = "unix" | "windows";
 
-function resolveOrigin(override?: string): string {
-  const raw = override ?? window.location.origin;
-  return raw.startsWith("https://") || raw.startsWith("http://") ? raw : DEFAULT_ORIGIN;
-}
-
 function detectPlatform(): InstallPlatform {
-  return /windows/i.test(navigator.userAgent || "") ? "windows" : "unix";
+  const ua = isServer
+    ? (getRequestEvent()?.request.headers.get("user-agent") ?? "")
+    : (navigator.userAgent ?? "");
+  return /windows/i.test(ua) ? "windows" : "unix";
 }
 
 export interface InstallWidgetProps {
@@ -37,7 +36,7 @@ export function InstallWidget(props: InstallWidgetProps) {
 
   onSettled(() => () => clearTimer());
 
-  const origin = () => resolveOrigin(props.origin);
+  const origin = () => currentOrigin(props.origin);
   const unixCommand = () => `curl -fsSL ${origin()}/install.sh | sh`;
   const windowsCommand = () => `irm ${origin()}/install.ps1 | iex`;
   const activeCommand = () => (platform() === "windows" ? windowsCommand() : unixCommand());
@@ -62,31 +61,31 @@ export function InstallWidget(props: InstallWidgetProps) {
   };
 
   return (
-    <Tabs class="install-box" value={platform()} onValueChange={handlePlatformChange}>
-      <div class="install-head">
-        <TabsList class="install-tabs" aria-label="Install method">
+    <Tabs class={styles.installBox} value={platform()} onValueChange={handlePlatformChange}>
+      <div class={styles.installHead}>
+        <TabsList class={styles.installTabs} aria-label="Install method">
           <TabsTab value="unix">macOS / Linux</TabsTab>
           <TabsTab value="windows">Windows (PowerShell)</TabsTab>
         </TabsList>
       </div>
 
-      <div class="install-body">
-        <TabsPanel value="unix" class="install-panel">
-          <span class="install-prompt mono" aria-hidden="true">
+      <div class={styles.installBody}>
+        <TabsPanel value="unix" class={styles.installPanel}>
+          <span class={[styles.installPrompt, "mono"]} aria-hidden="true">
             $
           </span>
-          <pre class="install-cmd mono">{unixCommand()}</pre>
+          <pre class={[styles.installCmd, "mono"]}>{unixCommand()}</pre>
         </TabsPanel>
 
-        <TabsPanel value="windows" class="install-panel">
-          <span class="install-prompt mono" aria-hidden="true">
+        <TabsPanel value="windows" class={styles.installPanel}>
+          <span class={[styles.installPrompt, "mono"]} aria-hidden="true">
             PS&gt;
           </span>
-          <pre class="install-cmd mono">{windowsCommand()}</pre>
+          <pre class={[styles.installCmd, "mono"]}>{windowsCommand()}</pre>
         </TabsPanel>
 
         <Button
-          class="btn btn-primary btn-sm"
+          class={[styles.btn, styles.btnPrimary, styles.btnSm]}
           aria-label="Copy install command"
           onClick={handleCopy}
         >

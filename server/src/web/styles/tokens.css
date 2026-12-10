@@ -5,6 +5,7 @@
   --bg: #ffffff;
   --bg-subtle: #f6f8fa;
   --bg-hover: #f3f4f6;
+  --page-bg: #f6f8fa;
   --surface: #ffffff;
   --surface-subtle: #f6f8fa;
   --surface-hover: #f3f4f6;
@@ -48,6 +49,7 @@
     --bg: #0d1117;
     --bg-subtle: #161b22;
     --bg-hover: #1c2128;
+    --page-bg: #0d1117;
     --surface: #161b22;
     --surface-subtle: #0d1117;
     --surface-hover: #21262d;
@@ -101,6 +103,16 @@ html,
 body {
   margin: 0;
   padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 :focus-visible {

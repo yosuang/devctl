@@ -1,3 +1,4 @@
+import { getRequestEvent, isServer } from "@solidjs/web";
 import { Button } from "@ui-sdk/solid/button";
 import { Errored, Loading, Match, Show, Switch, createMemo, createSignal } from "solid-js";
 import type {
@@ -8,6 +9,12 @@ import type {
 import { ArtifactDetail } from "../components/ArtifactDetail";
 import { ArtifactsIndex } from "../components/ArtifactsIndex";
 import { fetchArtifactDetail, fetchArtifactsIndex, type ApiFetchResult } from "../lib/api";
+import styles from "../styles/app.module.css";
+
+interface ServerArtifactLocals {
+  loadArtifactsIndex?: () => Promise<ApiFetchResult<ArtifactIndexResponse>>;
+  loadArtifactDetail?: (name: string) => Promise<ApiFetchResult<ArtifactDetailResponse>>;
+}
 
 type ArtifactsViewState =
   | { kind: "index"; items: RootArtifactItem[] }
@@ -38,18 +45,18 @@ function MessageState(props: MessageStateProps) {
   };
 
   return (
-    <section class="empty-state">
+    <section class={styles.emptyState}>
       <h2>{props.title}</h2>
       <p>{props.message}</p>
-      <div class="actions">
+      <div class={styles.actions}>
         <Show when={props.backHref}>
           {(href) => (
-            <a class="btn" href={href()} onClick={handleBack}>
+            <a class={styles.btn} href={href()} onClick={handleBack}>
               Back to Artifacts
             </a>
           )}
         </Show>
-        <Button class="btn" onClick={props.onRetry}>
+        <Button class={styles.btn} onClick={props.onRetry}>
           Retry
         </Button>
       </div>
@@ -100,15 +107,21 @@ export interface ArtifactsPageProps {
   loadDetail?: (name: string) => Promise<ApiFetchResult<ArtifactDetailResponse>>;
 }
 
+function serverLocals(): ServerArtifactLocals | undefined {
+  if (!isServer) return undefined;
+  return getRequestEvent()?.locals as ServerArtifactLocals | undefined;
+}
+
 export function ArtifactsPage(props: ArtifactsPageProps) {
   const [attempt, setAttempt] = createSignal(0);
   const key = createMemo(() => `${props.artifactName ?? "__index__"}:${attempt()}`);
 
   const viewState = createMemo(async (): Promise<ArtifactsViewState> => {
     void attempt();
+    const locals = serverLocals();
     const name = props.artifactName;
     if (!name) {
-      const fetchIndex = props.loadIndex ?? fetchArtifactsIndex;
+      const fetchIndex = props.loadIndex ?? locals?.loadArtifactsIndex ?? fetchArtifactsIndex;
       const res = await fetchIndex();
       if (!res.ok) {
         return {
@@ -126,7 +139,7 @@ export function ArtifactsPage(props: ArtifactsPageProps) {
       };
     }
 
-    const fetchDetail = props.loadDetail ?? fetchArtifactDetail;
+    const fetchDetail = props.loadDetail ?? locals?.loadArtifactDetail ?? fetchArtifactDetail;
     const res = await fetchDetail(name);
     if (!res.ok) {
       if (res.kind === "not_found") {
@@ -155,7 +168,7 @@ export function ArtifactsPage(props: ArtifactsPageProps) {
   };
 
   return (
-    <main id="app" class="container">
+    <main id="app" class={styles.container}>
       <Errored
         fallback={(_err, reset) => (
           <MessageState
@@ -170,7 +183,7 @@ export function ArtifactsPage(props: ArtifactsPageProps) {
           />
         )}
       >
-        <Loading on={key()} fallback={<p class="status-line">Loading artifacts…</p>}>
+        <Loading on={key()} fallback={<p class={styles.statusLine}>Loading artifacts…</p>}>
           <ArtifactsView state={viewState()} onNavigate={props.onNavigate} onRetry={retry} />
         </Loading>
       </Errored>

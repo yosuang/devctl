@@ -130,7 +130,7 @@ export function PairCard(props: PairCardProps) {
       setCountdownText(formatCountdown(remainingInitial));
       setUrgency(remainingInitial <= LOW_TIME_MS ? "low" : "normal");
       setCardState("active");
-      setStatus("Paste a node URI or Mihomo YAML, or scan a QR code.", "info");
+      setStatus("Paste configuration or scan a QR code.", "info");
 
       countdownId = window.setInterval(() => {
         if (cardState() !== "active" && cardState() !== "submitting") return;
@@ -140,7 +140,7 @@ export function PairCard(props: PairCardProps) {
           wipeSecrets();
           setCardState("expired");
           setUrgency("expired");
-          setStatus("Session expired. Restart devctl proxy start on your computer.", "error");
+          setStatus("Session expired. Restart the pairing command on your computer.", "error");
         } else {
           setUrgency(left <= LOW_TIME_MS ? "low" : "normal");
         }
@@ -301,7 +301,7 @@ export function PairCard(props: PairCardProps) {
 
         <Field class={styles.fieldGroup} disabled={!isActive()}>
           <div class={styles.fieldHead}>
-            <FieldLabel>Node URI or Mihomo YAML</FieldLabel>
+            <FieldLabel>Configuration</FieldLabel>
             <Button
               id="clear"
               class={styles.textBtn}
@@ -316,7 +316,6 @@ export function PairCard(props: PairCardProps) {
             id="payload"
             class={styles.payloadTextarea}
             rows={5}
-            placeholder="vless://...  ss://...  hy2://...  or Mihomo YAML"
             spellcheck={false}
             autocomplete="off"
             autocapitalize="off"

@@ -70,19 +70,19 @@ it("encrypts payload locally, enforces agent secret/confirm boundaries, and clea
       expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy();
     }
     const labels = components.map((entry) => entry.label);
-    expect(labels).toContain("Node URI or Mihomo YAML");
+    expect(labels).toContain("Configuration");
     expect(labels).toContain("Scan QR");
     expect(labels).toContain("Send");
 
     const fillRes = await agent.act({
-      steps: [{ ref: "Node URI or Mihomo YAML", action: "setValue", args: [shareUri] }],
+      steps: [{ ref: "Configuration", action: "setValue", args: [shareUri] }],
     });
     expect(fillRes.ok, fillRes.error?.message).toBe(true);
     flush();
 
     const afterFillSnapshot = agent
       .snapshot()
-      .find((entry) => !entry.offPage && entry.label === "Node URI or Mihomo YAML");
+      .find((entry) => !entry.offPage && entry.label === "Configuration");
     expect(JSON.stringify(afterFillSnapshot)).not.toContain(shareUri);
 
     const refused = await agent.act({
@@ -276,7 +276,7 @@ it("handles invalid hash, Clear button, and cancelling camera mid-flight", async
   expect(clearBtn.hidden).toBe(true);
 
   const fill = await agent.act({
-    steps: [{ ref: "Node URI or Mihomo YAML", action: "setValue", args: ["vless://demo"] }],
+    steps: [{ ref: "Configuration", action: "setValue", args: ["vless://demo"] }],
   });
   expect(fill.ok, fill.error?.message).toBe(true);
   flush();

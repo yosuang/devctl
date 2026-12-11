@@ -164,5 +164,23 @@ describe("protocol vocabulary and invariants", () => {
     for (const word of protocol.browser_forbidden_identifiers) {
       expect(docSource.includes(word)).toBe(false);
     }
+
+    const proxyKeywords = [
+      "vless",
+      "vmess",
+      "trojan",
+      "shadowsocks",
+      "ss://",
+      "hy2",
+      "hysteria",
+      "mihomo",
+      "clash",
+    ];
+    for (const file of collectFiles(join(rootDir, "src"))) {
+      const lower = readFileSync(file, "utf8").toLowerCase();
+      for (const word of proxyKeywords) {
+        expect(lower.includes(word), `${file} contains "${word}"`).toBe(false);
+      }
+    }
   });
 });

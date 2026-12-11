@@ -62,13 +62,7 @@ export function ArtifactsIndex(props: ArtifactsIndexProps) {
         fallback={
           <section class={styles.emptyState}>
             <h2>No artifacts published yet</h2>
-            <p>
-              Upload binaries directly to the R2 bucket using the
-              &lt;name&gt;/&lt;version&gt;/&lt;filename&gt; key structure:
-            </p>
-            <pre class="mono">
-              {`pnpm exec wrangler r2 object put devctl-artifacts/mihomo/v1.19.0/mihomo-darwin-arm64-v1.19.0.gz \\\n  --file ./mihomo-darwin-arm64-v1.19.0.gz --remote`}
-            </pre>
+            <p>No published binaries are currently available.</p>
           </section>
         }
       >
